@@ -2,6 +2,12 @@
     <Folder Name="/docker/">
         <File Path="docker/images.md" />
     </Folder>
+    <Folder Name="/docker/wrk/">
+        <File Path="docker/wrk/Dockerfile" />
+    </Folder>
+    <Folder Name="/docker/wrk2/">
+        <File Path="docker/wrk2/Dockerfile" />
+    </Folder>
     <Folder Name="/docs/">
         <File Path="docs/defaults.md" />
         <File Path="docs/docker-notes.md" />
