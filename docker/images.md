@@ -5,10 +5,11 @@ with `docker image inspect --format '{{index .RepoDigests 0}}'`.
 
 ## Base images
 
-| Image                             | Tag                    | Digest                                                                    | Used for            |
-| --------------------------------- | ---------------------- | ------------------------------------------------------------------------- | ------------------- |
-| `mcr.microsoft.com/dotnet/sdk`    | `11.0.100-resolute`    | `sha256:df45bb838cf806ad4436aac1bf2246187824dd6b87c7c6d08b35238a33a57112` | Service build stage |
-| `mcr.microsoft.com/dotnet/aspnet` | `11.0.1-resolute`      | `sha256:ec42ae2b180bd5ac1bb71d9aa746edacde13428a75ebc4d859917742a63edc30` | Service runtime     |
+| Image                             | Tag                    | Digest                                                                    | Used for                |
+| --------------------------------- | ---------------------- | ------------------------------------------------------------------------- | ----------------------- |
+| `mcr.microsoft.com/dotnet/sdk`    | `11.0.100-resolute`    | `sha256:df45bb838cf806ad4436aac1bf2246187824dd6b87c7c6d08b35238a33a57112` | Service build stage     |
+| `mcr.microsoft.com/dotnet/aspnet` | `11.0.1-resolute`      | `sha256:ec42ae2b180bd5ac1bb71d9aa746edacde13428a75ebc4d859917742a63edc30` | Service runtime         |
+| `curlimages/curl`                 | `8.24.0`               | `sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c` | Request loops in checks |
 
 .NET 11 images are on Ubuntu 26.04 (`resolute`); there are no `noble` tags for .NET 11. The SDK tag matches
 `global.json`. The runtime is 11.0.1, the newest patch; the SDK 11.0.100 ships with 11.0.0. The runtime image is not
