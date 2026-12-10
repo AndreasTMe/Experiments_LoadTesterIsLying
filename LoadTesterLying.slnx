@@ -1,0 +1,14 @@
+<Solution>
+    <Folder Name="/docs/">
+        <File Path="docs/defaults.md" />
+    </Folder>
+    <Folder Name="/Solution Items/">
+        <File Path=".gitignore" />
+        <File Path="CODING_STANDARDS.md" />
+        <File Path="Directory.Build.props" />
+        <File Path="Directory.Packages.props" />
+        <File Path="global.json" />
+        <File Path="nuget.config" />
+        <File Path="README.md" />
+    </Folder>
+</Solution>
