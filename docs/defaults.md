@@ -14,15 +14,16 @@ How each value was checked:
 
 ## Versions
 
-| Component      | Version  | Source |
-| -------------- | -------- | ------ |
-| .NET SDK       | 11.0.100 | probe  |
-| k6             |          |        |
-| wrk (commit)   |          |        |
-| wrk2 (commit)  |          |        |
-| Docker Desktop |          |        |
-| WSL            |          |        |
-| WSL kernel     |          |        |
+| Component                            | Version  | Source |
+| ------------------------------------ | -------- | ------ |
+| .NET SDK                             | 11.0.100 | probe  |
+| ASP.NET Core runtime (service image) | 11.0.1   | probe  |
+| k6                                   |          |        |
+| wrk (commit)                         |          |        |
+| wrk2 (commit)                        |          |        |
+| Docker Desktop                       |          |        |
+| WSL                                  |          |        |
+| WSL kernel                           |          |        |
 
 ## Defaults to verify
 
