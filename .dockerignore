@@ -1,0 +1,10 @@
+# Allowlist: only what the service image build reads.
+*
+!global.json
+!nuget.config
+!Directory.Build.props
+!Directory.Packages.props
+!src/Service/
+src/Service/bin/
+src/Service/obj/
+src/Service/Dockerfile

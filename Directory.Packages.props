@@ -1,0 +1,8 @@
+<Project>
+
+    <!-- No packages: the service uses ASP.NET Core from the shared framework only. Ask before adding one. -->
+    <PropertyGroup>
+        <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    </PropertyGroup>
+
+</Project>
