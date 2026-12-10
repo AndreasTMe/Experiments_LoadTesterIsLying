@@ -83,6 +83,38 @@ In the first run all 106 requests over 5 ms, and all 5 drops, were in the first 
 connections), about 100 requests were in flight at once, and that used up all 100 VUs. A cold service alone moves p99.9
 by 30×, so every measured run needs a warm-up that is left out of the results.
 
+### The scripts and their warm-up
+
+`scripts/k6/closed.js` (`constant-vus`, 50 VUs, 50 ms sleep after each response), `open.js` (`constant-arrival-rate`
+1,000/s, 1,500 VUs) and `open-short.js` (the same with 100 VUs). Each runs a `warmup` scenario and then a `measured`
+one; the summary shows the `{scenario:measured}` numbers on their own, and the raw JSON tags every sample with its
+scenario. Checked on 2026-12-10 with 10 s of warm-up and 30 s measured, against the warm service.
+
+| Behaviour                         | Value                                                                                                                                                                                                        | Source |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| Warm-up as a different executor   | With a separate 50-VU warm-up, k6 started new VUs for the measured part (`vus_max` 100, 1,550, 150), and their first requests opened connections: `http_req_connecting` up to 48 ms, max request up to 39 ms | probe  |
+| Warm-up as a copy of the scenario | The same executor and settings, `gracefulStop: 0s`: the measured part reuses the warm-up's VUs (`vus_max` 50, 1,500, 100) and its connections (`http_req_connecting` max under 1 ms)                         | probe  |
+| VU order in arrival-rate          | VUs are taken in turn, so 10 s of warm-up at 1,000/s opened all 1,500 VUs' connections (1,500 requests with `http_req_connecting` > 0, all in the warm-up)                                                   | probe  |
+| Summary rate                      | `http_reqs` rate in the summary is over the whole run, warm-up included (727/s and 750/s here); the measured rate is the measured count ÷ the measured duration                                              | probe  |
+| Percentiles from the gzipped JSON | Recomputed for the measured scenario, equal to the summary's `{scenario:measured}` values at p99, p99.9, p99.99 and max for all three scripts                                                                | probe  |
+
+| Script       | Measured requests | Rate    | p99     | p99.9   | Max     |
+| ------------ | ----------------- | ------- | ------- | ------- | ------- |
+| `closed`     | 29,082            | 969/s   | 3.12 ms | 4.94 ms | 7.93 ms |
+| `open`       | 30,001            | 1,000/s | 0.87 ms | 2.31 ms | 12.8 ms |
+| `open-short` | 30,000            | 1,000/s | 0.86 ms | 1.83 ms | 3.77 ms |
+
+The closed script runs below 1,000/s by design: each VU sleeps 50 ms after a response that takes about 0.7 ms on top of
+k6's own overhead, so each VU's period is about 51.6 ms.
+
+### `open.js` through a stall
+
+Two 1 s stalls in a 30 s measured run (`scripts/stall.cs`, first at 20 s after start, 10 s apart): frozen 975–1,018 ms.
+No new connections were opened during the measured part, so the listen backlog (512) never came into play; just
+before each unpause about 994 requests were in flight, and about 976 had been started while the service was frozen.
+No iterations were dropped. p99 979 ms, p99.9 1.11 s, max 1.13 s, against 6.7% of the time stalled (2 s of 30).
+k6's `vus` metric peaked at 177: it's sampled once a second and misses the peak.
+
 ## wrk 4.2.0 and wrk2
 
 Read in the source at the pinned commits (`a211dd5` and `44a94c1`) on 2026-12-10.

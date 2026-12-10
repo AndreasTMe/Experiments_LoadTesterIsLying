@@ -15,6 +15,12 @@
     <Folder Name="/scripts/">
         <File Path="scripts/stall.cs" />
     </Folder>
+    <Folder Name="/scripts/k6/">
+        <File Path="scripts/k6/closed.js" />
+        <File Path="scripts/k6/common.js" />
+        <File Path="scripts/k6/open-short.js" />
+        <File Path="scripts/k6/open.js" />
+    </Folder>
     <Folder Name="/src/">
         <Project Path="src/Service/Service.csproj" />
     </Folder>
