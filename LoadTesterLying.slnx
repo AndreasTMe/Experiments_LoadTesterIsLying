@@ -11,17 +11,31 @@
     <Folder Name="/docs/">
         <File Path="docs/defaults.md" />
         <File Path="docs/docker-notes.md" />
+        <File Path="docs/estimates.md" />
     </Folder>
+    <Folder Name="/results/"/>
     <Folder Name="/scripts/">
+        <File Path="scripts/run.cs" />
         <File Path="scripts/stall.cs" />
+    </Folder>
+    <Folder Name="/scripts/k6/">
+        <File Path="scripts/k6/closed.js" />
+        <File Path="scripts/k6/common.js" />
+        <File Path="scripts/k6/open-short.js" />
+        <File Path="scripts/k6/open.js" />
+    </Folder>
+    <Folder Name="/scripts/wrk/">
+        <File Path="scripts/wrk/histogram.lua" />
     </Folder>
     <Folder Name="/src/">
         <Project Path="src/Service/Service.csproj" />
     </Folder>
+    <Folder Name="/tools/">
+        <File Path="tools/analyse.cs" />
+    </Folder>
     <Folder Name="/Solution Items/">
         <File Path=".dockerignore" />
         <File Path=".gitignore" />
-        <File Path="CODING_STANDARDS.md" />
         <File Path="Directory.Build.props" />
         <File Path="Directory.Packages.props" />
         <File Path="global.json" />
