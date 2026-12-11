@@ -52,17 +52,17 @@ static IEnumerable<string> FindRuns(string path) =>
 
 static async Task<string> AnalyseAsync(string directory)
 {
-    var config    = JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(directory, "config.json")))!;
-    var settings  = config["settings"]!;
-    var tool      = settings["tool"]!.GetValue<string>();
-    var outcome   = config["outcome"]!;
-    var startNs   = outcome["measuredStartUnixNs"]!.GetValue<long>();
-    var measured  = MeasuredDurationNs(directory, config);
-    var endNs     = startNs + measured;
-    var seconds   = (int)Math.Ceiling(measured / 1e9);
-    var sources   = new JsonObject();
-    var requests  = new JsonObject();
-    var reported  = new JsonObject();
+    var          config   = JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(directory, "config.json")))!;
+    var          settings = config["settings"]!;
+    var          tool     = settings["tool"]!.GetValue<string>();
+    var          outcome  = config["outcome"]!;
+    var          startNs  = outcome["measuredStartUnixNs"]!.GetValue<long>();
+    var          measured = MeasuredDurationNs(directory, config);
+    var          endNs    = startNs + measured;
+    var          seconds  = (int)Math.Ceiling(measured / 1e9);
+    var          sources  = new JsonObject();
+    var          requests = new JsonObject();
+    var          reported = new JsonObject();
     Distribution toolTrace;
 
     if (tool.StartsWith("k6", StringComparison.Ordinal))
@@ -74,7 +74,7 @@ static async Task<string> AnalyseAsync(string directory)
         var summary = JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(directory, "k6-summary.json")))!;
         var metrics = summary["metrics"]!;
         var trend   = metrics["http_req_duration{scenario:measured}"]!;
-        reported    = Compare(
+        reported = Compare(
             toolTrace,
             new Dictionary<string, double>
             {
@@ -93,8 +93,8 @@ static async Task<string> AnalyseAsync(string directory)
     {
         var stdout  = await File.ReadAllTextAsync(Path.Combine(directory, "wrk-stdout.txt"));
         var summary = JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(directory, "wrk-summary.json")))!;
-        toolTrace   = await ReadWrkHistogramAsync(Path.Combine(directory, "wrk-histogram.csv"));
-        reported    = Compare(toolTrace, ReadWrkReport(stdout));
+        toolTrace = await ReadWrkHistogramAsync(Path.Combine(directory, "wrk-histogram.csv"));
+        reported  = Compare(toolTrace, ReadWrkReport(stdout));
 
         // The histogram holds more samples than requests: wrk's back-fill adds them.
         requests["sent"]           = summary["requests"]!.GetValue<long>();
@@ -105,8 +105,8 @@ static async Task<string> AnalyseAsync(string directory)
     {
         var stdout  = await File.ReadAllTextAsync(Path.Combine(directory, "wrk2-stdout.txt"));
         var spectra = ReadWrk2Spectra(stdout);
-        toolTrace   = spectra[0];
-        reported    = Compare(toolTrace, ReadWrk2Report(stdout));
+        toolTrace = spectra[0];
+        reported  = Compare(toolTrace, ReadWrk2Report(stdout));
 
         sources["toolUncorrected"] = Describe(spectra[1]);
         requests["sent"]           = toolTrace.Count;
@@ -133,40 +133,46 @@ static async Task<string> AnalyseAsync(string directory)
         ["run"]                 = settings["run"]!.GetValue<int>(),
         ["measuredStartUnixNs"] = startNs,
         ["measuredDurationS"]   = Round(measured / 1e9),
-        ["percentileMethod"]    = "nearest rank: smallest value with at least ceil(p × n) samples at or below it; "
-                                  + "linear between rows of wrk2's printed spectrum",
-        ["requests"]            = requests,
-        ["stalls"]              = new JsonObject
+        ["percentileMethod"] = "nearest rank: smallest value with at least ceil(p × n) samples at or below it; "
+                               + "linear between rows of wrk2's printed spectrum",
+        ["requests"] = requests,
+        ["stalls"] = new JsonObject
         {
             ["count"]          = stalls.Count,
             ["frozenShareMin"] = Round(stalls.Sum(static s => s.FrozenMinMs) / (measured / 1e6), 5),
             ["frozenShareMax"] = Round(stalls.Sum(static s => s.FrozenMaxMs) / (measured / 1e6), 5),
-            ["items"]          = new JsonArray(
-                [
-                    .. stalls.Select(
-                        s => (JsonNode)new JsonObject
-                        {
-                            ["offsetS"]     = Round((s.PauseRequestedNs - startNs) / 1e9),
-                            ["frozenMinMs"] = Round(s.FrozenMinMs),
-                            ["frozenMaxMs"] = Round(s.FrozenMaxMs),
-                        }),
-                ]),
+            ["items"] = new JsonArray(
+            [
+                .. stalls.Select(s => (JsonNode)new JsonObject
+                {
+                    ["offsetS"]     = Round((s.PauseRequestedNs - startNs) / 1e9),
+                    ["frozenMinMs"] = Round(s.FrozenMinMs),
+                    ["frozenMaxMs"] = Round(s.FrozenMaxMs),
+                }),
+            ]),
         },
-        ["expectedOpenModel"]   = expected,
-        ["sources"]             = sources,
-        ["toolReported"]        = reported,
+        ["expectedOpenModel"] = expected,
+        ["sources"]           = sources,
+        ["toolReported"]      = reported,
     };
     await File.WriteAllTextAsync(
         Path.Combine(directory, "summary.json"),
-        result.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n");
+        result.ToJsonString(
+            new JsonSerializerOptions
+            {
+                WriteIndented = true
+            })
+        + "\n");
 
     var worst = reported
         .Select(static r => Math.Abs(r.Value!["differencePercent"]!.GetValue<double>()))
         .DefaultIfEmpty();
+    // A run without stalls has no expected open-model value.
+    var expectedText = expected["p99"]?["mid"] is { } mid ? $"{mid} ms" : "none (no stalls)";
     return string.Create(
         CultureInfo.InvariantCulture,
         $"{config["runId"]}: tool p99 {toolTrace.Percentile(99):F2} ms, p99.9 {toolTrace.Percentile(99.9):F2} ms; "
-        + $"service p99 {sources["service"]!["p99"]} ms; expected open p99 {expected["p99"]?["mid"]} ms; "
+        + $"service p99 {sources["service"]!["p99"]} ms; expected open p99 {expectedText}; "
         + $"{stalls.Count} stalls; largest difference from the tool's report {worst.Max():F2}%");
 }
 
@@ -195,20 +201,20 @@ static long MeasuredDurationNs(string directory, JsonNode config)
 
 static async Task<K6Samples> ReadK6Async(string path)
 {
-    const string DurationPrefix = """{"metric":"http_req_duration","type":"Point",""";
-    const string DroppedPrefix  = """{"metric":"dropped_iterations","type":"Point",""";
-    const string Measured       = "\"scenario\":\"measured\"";
+    const string durationPrefix = """{"metric":"http_req_duration","type":"Point",""";
+    const string droppedPrefix  = """{"metric":"dropped_iterations","type":"Point",""";
+    const string measured       = "\"scenario\":\"measured\"";
 
-    var samples = new List<Sample>(capacity: 400_000);
-    var dropped = new List<long>();
-    await using var file   = File.OpenRead(path);
-    await using var gzip   = new GZipStream(file, CompressionMode.Decompress);
-    using var       reader = new StreamReader(gzip, Encoding.UTF8, bufferSize: 1 << 20);
+    var             samples = new List<Sample>(capacity: 400_000);
+    var             dropped = new List<long>();
+    await using var file    = File.OpenRead(path);
+    await using var gzip    = new GZipStream(file, CompressionMode.Decompress);
+    using var       reader  = new StreamReader(gzip, Encoding.UTF8, bufferSize: 1 << 20);
     while (await reader.ReadLineAsync() is { } line)
     {
-        var isDuration = line.StartsWith(DurationPrefix, StringComparison.Ordinal);
-        if (!(isDuration || line.StartsWith(DroppedPrefix, StringComparison.Ordinal))
-            || !line.Contains(Measured, StringComparison.Ordinal))
+        var isDuration = line.StartsWith(durationPrefix, StringComparison.Ordinal);
+        if (!(isDuration || line.StartsWith(droppedPrefix, StringComparison.Ordinal))
+            || !line.Contains(measured, StringComparison.Ordinal))
         {
             continue;
         }
@@ -236,8 +242,8 @@ static async Task<K6Samples> ReadK6Async(string path)
 
 static async Task<List<Sample>> ReadServiceAsync(string path, long startNs, long endNs)
 {
-    var samples = new List<Sample>(capacity: 400_000);
-    using var reader = new StreamReader(path);
+    var       samples = new List<Sample>(capacity: 400_000);
+    using var reader  = new StreamReader(path);
     await reader.ReadLineAsync();
     while (await reader.ReadLineAsync() is { } line)
     {
@@ -271,9 +277,9 @@ static Dictionary<string, double> ReadWrkReport(string stdout)
 {
     var report = new Dictionary<string, double>();
     foreach (Match match in Regex.Matches(
-        stdout,
-        @"^\s+(50|75|90|99)%\s+([\d.]+)(us|ms|s|m)\s*$",
-        RegexOptions.Multiline))
+                 stdout,
+                 @"^\s+(50|75|90|99)%\s+([\d.]+)(us|ms|s|m)\s*$",
+                 RegexOptions.Multiline))
     {
         report[$"p{match.Groups[1].Value}"] = ToMs(match.Groups[2].Value, match.Groups[3].Value);
     }
@@ -290,9 +296,9 @@ static Dictionary<string, double> ReadWrk2Report(string stdout)
     var end    = stdout.IndexOf("Detailed Percentile spectrum", start, StringComparison.Ordinal);
     var report = new Dictionary<string, double>();
     foreach (Match match in Regex.Matches(
-        stdout[start..end],
-        @"^\s*([\d.]+)%\s+([\d.]+)(us|ms|s|m)\s*$",
-        RegexOptions.Multiline))
+                 stdout[start..end],
+                 @"^\s*([\d.]+)%\s+([\d.]+)(us|ms|s|m)\s*$",
+                 RegexOptions.Multiline))
     {
         var percentile = double.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
         var key        = percentile >= 100 ? "max" : $"p{percentile.ToString("0.###", CultureInfo.InvariantCulture)}";
@@ -370,7 +376,10 @@ static JsonObject ExpectedOpenModel(IReadOnlyList<Stall> stalls, double duration
     {
         ["method"] = "P(latency > x) = sum over stalls of max(0, L - x) / measured duration; no baseline, no drain",
     };
-    foreach (var (key, percentile) in new[] { ("p99", 99.0), ("p99.9", 99.9) })
+    foreach (var (key, percentile) in new[]
+             {
+                 ("p99", 99.0), ("p99.9", 99.9)
+             })
     {
         var low  = Solve(stalls.Select(static s => s.FrozenMinMs).ToList(), 1 - percentile / 100, durationMs);
         var high = Solve(stalls.Select(static s => s.FrozenMaxMs).ToList(), 1 - percentile / 100, durationMs);
@@ -482,22 +491,21 @@ static JsonObject Describe(Distribution distribution)
     double[] spectrum = [50, 75, 90, 95, 97.5, 99, 99.5, 99.75, 99.9, 99.95, 99.975, 99.99];
     return new JsonObject
     {
-        ["count"]    = distribution.Count,
-        ["p50"]      = Round(distribution.Percentile(50)),
-        ["p90"]      = Round(distribution.Percentile(90)),
-        ["p99"]      = Round(distribution.Percentile(99)),
-        ["p99.9"]    = Round(distribution.Percentile(99.9)),
-        ["p99.99"]   = Round(distribution.Percentile(99.99)),
-        ["max"]      = Round(distribution.Max),
+        ["count"]  = distribution.Count,
+        ["p50"]    = Round(distribution.Percentile(50)),
+        ["p90"]    = Round(distribution.Percentile(90)),
+        ["p99"]    = Round(distribution.Percentile(99)),
+        ["p99.9"]  = Round(distribution.Percentile(99.9)),
+        ["p99.99"] = Round(distribution.Percentile(99.99)),
+        ["max"]    = Round(distribution.Max),
         ["spectrum"] = new JsonArray(
-            [
-                .. spectrum.Select(
-                    p => (JsonNode)new JsonObject
-                    {
-                        ["percentile"] = p,
-                        ["valueMs"]    = Round(distribution.Percentile(p)),
-                    }),
-            ]),
+        [
+            .. spectrum.Select(p => (JsonNode)new JsonObject
+            {
+                ["percentile"] = p,
+                ["valueMs"]    = Round(distribution.Percentile(p)),
+            }),
+        ]),
     };
 }
 
@@ -508,16 +516,18 @@ static long ParseRfc3339Ns(string text)
     var dot     = trimmed.IndexOf('.', StringComparison.Ordinal);
     var whole   = dot < 0 ? trimmed : trimmed[..dot];
     var seconds = DateTimeOffset.ParseExact(
-        whole + "Z",
-        "yyyy-MM-ddTHH:mm:ssZ",
-        CultureInfo.InvariantCulture,
-        DateTimeStyles.AssumeUniversal).ToUnixTimeSeconds();
+            whole + "Z",
+            "yyyy-MM-ddTHH:mm:ssZ",
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.AssumeUniversal)
+        .ToUnixTimeSeconds();
     var fraction = dot < 0 ? 0 : long.Parse(trimmed[(dot + 1)..].PadRight(9, '0')[..9], CultureInfo.InvariantCulture);
     return seconds * 1_000_000_000 + fraction;
 }
 
 static double ToMs(string value, string unit) =>
-    double.Parse(value, CultureInfo.InvariantCulture) * unit switch
+    double.Parse(value, CultureInfo.InvariantCulture)
+    * unit switch
     {
         "us" => 0.001,
         "ms" => 1,
@@ -526,8 +536,7 @@ static double ToMs(string value, string unit) =>
         _    => throw new FormatException($"Unknown time unit '{unit}'."),
     };
 
-static double Round(double value, int digits = 3) =>
-    Math.Round(value, digits, MidpointRounding.AwayFromZero);
+static double Round(double value, int digits = 3) => Math.Round(value, digits, MidpointRounding.AwayFromZero);
 
 /// <summary>
 /// One request: when it started (Unix ns) and how long it took.
@@ -619,7 +628,7 @@ internal sealed class Distribution
         for (var i = 0; i < counts.Count; i++)
         {
             total         += counts[i];
-            cumulative[i]  = total;
+            cumulative[i] =  total;
         }
 
         return new Distribution([.. values], cumulative);
