@@ -23,8 +23,14 @@
         <File Path="scripts/k6/open-short.js" />
         <File Path="scripts/k6/open.js" />
     </Folder>
+    <Folder Name="/scripts/wrk/">
+        <File Path="scripts/wrk/histogram.lua" />
+    </Folder>
     <Folder Name="/src/">
         <Project Path="src/Service/Service.csproj" />
+    </Folder>
+    <Folder Name="/tools/">
+        <File Path="tools/analyse.cs" />
     </Folder>
     <Folder Name="/Solution Items/">
         <File Path=".dockerignore" />

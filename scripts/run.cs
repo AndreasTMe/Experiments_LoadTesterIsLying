@@ -316,10 +316,12 @@ async Task<MeasuredStart> StartWrkAsync()
         cancellationToken);
     await File.WriteAllTextAsync(Path.Combine(runDir, "wrk-warmup.txt"), warmup.Output, cancellationToken);
 
+    // The Lua script writes the whole histogram to the run directory, because --latency prints only four percentiles.
     List<string> command =
     [
-        "run", "-d", "--name", toolName, "--network", network, "--cpuset-cpus", settings.ToolCpus, wrkImage,
-        .. connection, "-d", $"{settings.DurationS}s", "--latency", target,
+        "run", "-d", "--name", toolName, "--network", network, "--cpuset-cpus", settings.ToolCpus,
+        "-v", $"{Path.GetFullPath(Path.Combine("scripts", "wrk"))}:/scripts:ro", "-v", $"{runDir}:/out", wrkImage,
+        .. connection, "-d", $"{settings.DurationS}s", "--latency", "-s", "/scripts/histogram.lua", target,
     ];
     config["toolCommand"] = new JsonArray([.. command.Select(static c => (JsonNode?)JsonValue.Create(c))]);
     await DockerAsync(command, cancellationToken);

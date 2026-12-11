@@ -174,3 +174,40 @@ connections for 10 s, saturating it (7,668 requests/s).
 | Busy time per VM CPU over the window  | 4–7: 92–93%; 0–3 and 8–11: 1–4%; 12–19: 0%                                                                                                                                                                                | probe: `/proc/stat` before and after          |
 | Service CPU over the window           | 39.4 CPU-seconds in about 10 s, so it was held to its 4 CPUs                                                                                                                                                              | probe: the cgroup's `usage_usec`              |
 | VM CPUs to physical cores             | Not controllable: Hyper-V schedules the VM's 20 virtual CPUs on any of the host's threads, P-cores or E-cores, and Windows 10 doesn't schedule well for hybrid CPUs. The baseline runs measure how much noise that leaves | UNVERIFIED: not observable from inside the VM |
+
+## How the analysis reads each tool
+
+`tools/analyse.cs` computes every percentile with one rule, nearest rank: the smallest value with at least
+⌈p × n⌉ samples at or below it. What it reads differs by tool:
+
+| Tool    | Source                                                                                                          | Kind                                       | Own report compared against                                           |
+| ------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------- |
+| k6      | `k6-raw.json.gz`: every `http_req_duration` point tagged `scenario:measured`                                    | raw samples                                | `k6-summary.json`, `http_req_duration{scenario:measured}`             |
+| wrk     | `wrk-histogram.csv`, written by `scripts/wrk/histogram.lua` from wrk's `done()` hook                            | exact histogram, 1 µs buckets, back-filled | the four `--latency` percentiles and the Latency line's max           |
+| wrk2    | the two "Detailed Percentile spectrum" blocks in its stdout: corrected (the tool's view) and uncorrected (`-U`) | spectrum: rows at set percentiles          | the corrected `Latency Distribution` block                            |
+| service | `server-latencies.csv`, rows whose start falls in the measured window                                           | raw samples                                | none                                                                  |
+
+k6 stamps each sample with the time its response ended: in a 1-minute run with stalls, the slow samples' times fall
+within 10 ms before the unpause call returns. So a request's start is that time minus its duration, and the timeline
+places requests by start. The measured window starts at the runner's `measuredStartUnixNs`, which for k6 is estimated
+from the resume call, so a few requests at its edges can fall outside it (4 of 60,001 in the `k6-open` run).
+
+The expected open-model percentile uses the actual stalls: a request arriving t ms into a stall of length L waits
+L − t, so P(latency > x) = Σ max(0, L − x) ÷ measured duration, solved for x. It's computed twice, from the shortest
+and the longest each stall can have been frozen (`stalls.csv`), with the midpoint between them. It leaves out the
+baseline latency and the drain after the unpause.
+
+### Recomputed against each tool's own report
+
+On the 1-minute `pause` runs, 2026-12-11:
+
+| Run             | Largest difference | Where, and why                                                                                                                                                                                                                        |
+| --------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `k6-closed`     | 0.00%              | Same samples; k6 interpolates between ranks (rank p × (n − 1)), which only shows where samples are sparse                                                                                                                             |
+| `k6-open`       | 0.00%              | As above                                                                                                                                                                                                                              |
+| `k6-open-short` | 0.16%, p99.99      | Interpolation against nearest rank, 6 samples into the tail                                                                                                                                                                           |
+| `wrk`           | 0.50%, max         | wrk prints the max as `1.00s`; the histogram's max is 1,004.956 ms. Its four percentiles match to the µs                                                                                                                              |
+| `wrk2`          | 0.53%, p99         | wrk2 computes from its full HdrHistogram; the printed spectrum has rows at 98.906% and 99.063% only, 42 ms apart in the stall's tail. Between rows the value is estimated linearly by count; taking the upper row instead gave +1.78% |
+
+wrk2's printed percentiles are also rounded to two decimals in their unit (`1.00s`, `1.01s`), which accounts for the
+0.35–0.39% at p99.99 and the max.
