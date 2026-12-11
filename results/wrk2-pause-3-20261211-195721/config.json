@@ -1,0 +1,112 @@
+{
+  "runId": "wrk2-pause-3-20261211-195721",
+  "startedAt": "2026-12-11T19:57:21.3595066\u002B00:00",
+  "settings": {
+    "tool": "wrk2",
+    "stall": "pause",
+    "run": 3,
+    "durationS": 300,
+    "warmupS": 10,
+    "rate": 1000,
+    "stallLengthMs": 1000,
+    "stallPeriodMs": 30000,
+    "stallFirstMs": 15000,
+    "serviceCpus": "4-7",
+    "toolCpus": "8-11"
+  },
+  "tool": {
+    "kind": "wrk2",
+    "script": "",
+    "vus": 0,
+    "thinkMs": 0,
+    "threads": 4,
+    "connections": 50
+  },
+  "target": "http://service:8080/work",
+  "environment": {
+    "dockerDesktop": "Docker Desktop 4.99.0 (245822)",
+    "dockerEngine": "29.9.3",
+    "dockerApi": "1.56",
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "vmCpus": 20,
+    "vmMemoryBytes": 33556357120,
+    "wsl": [
+      "WSL version: 3.0.5.0",
+      "Kernel version: 6.18.58.1-1",
+      "WSLg version: 1.0.79",
+      "MSRDC version: 1.2.7391",
+      "Direct3D version: 1.611.1-81528511",
+      "DXCore version: 10.0.26100.1-240331-1435.ge-release",
+      "Windows version: 10.0.19045.7846"
+    ],
+    "gitCommit": "fa95977e93aaa54e81521452a72e4876afc75556",
+    "gitDirty": false,
+    "dotnetRunner": "11.0.0"
+  },
+  "images": {
+    "service": {
+      "reference": "load-tester-lying-service",
+      "id": "sha256:39f2f467f1c8f966a08e1a72d6d5164b719081c0e7d9e5a088c7ce398ab0bd4a",
+      "repoDigests": [],
+      "created": "2026-12-10T17:28:53.609607852Z"
+    },
+    "tool": {
+      "reference": "load-tester-lying-wrk2",
+      "id": "sha256:f3dd760b0dc10068524dfb0133be7c0dcb4dbad0626f66bb525f21d83b716f22",
+      "repoDigests": [],
+      "created": "2026-12-10T23:12:39.921412977Z"
+    },
+    "curl": {
+      "reference": "curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c",
+      "id": "sha256:088d92e7f62d81703e8c4dd255e3e9a448e6ff7d6a88aeba53276bd435a2e9c4",
+      "repoDigests": [
+        "curlimages/curl@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c"
+      ],
+      "created": "2026-12-09T09:19:54.095546282Z"
+    }
+  },
+  "toolVersion": "wrk 4.0.0 [epoll] Copyright (C) 2012 Will Glozer",
+  "toolCommand": [
+    "run",
+    "-d",
+    "--name",
+    "lt-tool",
+    "--network",
+    "lt-net",
+    "--cpuset-cpus",
+    "8-11",
+    "load-tester-lying-wrk2",
+    "-t",
+    "4",
+    "-c",
+    "50",
+    "-R",
+    "1000",
+    "-d",
+    "311s",
+    "--latency",
+    "-U",
+    "http://service:8080/work"
+  ],
+  "outcome": {
+    "wrk2CalibrationMs": 10065,
+    "measuredStartUnixNs": 1797019053851220606,
+    "measuredStartSource": "wrk2 container start \u002B calibration",
+    "stallsPlanned": 10,
+    "toolExitCode": 0,
+    "injectorExitCode": 0,
+    "serviceDump": {
+      "path": "/results/server-latencies.csv",
+      "rows": 311000,
+      "dropped": 0
+    },
+    "files": [
+      "server-latencies.csv",
+      "service-stdout.txt",
+      "stall-stdout.txt",
+      "stalls.csv",
+      "wrk2-stdout.txt"
+    ],
+    "endedAt": "2026-12-11T20:02:36.2880937\u002B00:00"
+  }
+}

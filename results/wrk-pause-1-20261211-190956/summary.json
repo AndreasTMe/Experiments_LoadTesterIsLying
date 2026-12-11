@@ -1,0 +1,240 @@
+{
+  "runId": "wrk-pause-1-20261211-190956",
+  "tool": "wrk",
+  "stall": "pause",
+  "run": 1,
+  "measuredStartUnixNs": 1797016209240741103,
+  "measuredDurationS": 300.017,
+  "percentileMethod": "nearest rank: smallest value with at least ceil(p \u00D7 n) samples at or below it; linear between rows of wrk2\u0027s printed spectrum",
+  "requests": {
+    "sent": 522220,
+    "histogramCount": 539731,
+    "errors": {
+      "connect": 0,
+      "read": 0,
+      "write": 0,
+      "status": 0,
+      "timeout": 0
+    },
+    "perSecond": 1740.633,
+    "service": 522047,
+    "servicePerSecond": 1740.057
+  },
+  "stalls": {
+    "count": 10,
+    "frozenShareMin": 0.03261,
+    "frozenShareMax": 0.03387,
+    "items": [
+      {
+        "offsetS": 14.999,
+        "frozenMinMs": 986.425,
+        "frozenMaxMs": 1017.222
+      },
+      {
+        "offsetS": 44.999,
+        "frozenMinMs": 945.708,
+        "frozenMaxMs": 1015.24
+      },
+      {
+        "offsetS": 74.999,
+        "frozenMinMs": 987.042,
+        "frozenMaxMs": 1014.126
+      },
+      {
+        "offsetS": 105,
+        "frozenMinMs": 977.325,
+        "frozenMaxMs": 1018.005
+      },
+      {
+        "offsetS": 135,
+        "frozenMinMs": 986.247,
+        "frozenMaxMs": 1017.767
+      },
+      {
+        "offsetS": 165,
+        "frozenMinMs": 975.135,
+        "frozenMaxMs": 1014.372
+      },
+      {
+        "offsetS": 195,
+        "frozenMinMs": 977.28,
+        "frozenMaxMs": 1014.663
+      },
+      {
+        "offsetS": 225,
+        "frozenMinMs": 983.75,
+        "frozenMaxMs": 1014.181
+      },
+      {
+        "offsetS": 255,
+        "frozenMinMs": 986.752,
+        "frozenMaxMs": 1016.971
+      },
+      {
+        "offsetS": 285.001,
+        "frozenMinMs": 976.916,
+        "frozenMaxMs": 1018.653
+      }
+    ]
+  },
+  "expectedOpenModel": {
+    "method": "P(latency \u003E x) = sum over stalls of max(0, L - x) / measured duration; no baseline, no drain",
+    "p99": {
+      "low": 678.241,
+      "mid": 697.172,
+      "high": 716.103
+    },
+    "p99.9": {
+      "low": 948.54,
+      "mid": 967.329,
+      "high": 986.118
+    }
+  },
+  "sources": {
+    "tool": {
+      "count": 539731,
+      "p50": 0.547,
+      "p90": 0.599,
+      "p99": 692.731,
+      "p99.9": 971.48,
+      "p99.99": 999.362,
+      "max": 1004.415,
+      "spectrum": [
+        {
+          "percentile": 50,
+          "valueMs": 0.547
+        },
+        {
+          "percentile": 75,
+          "valueMs": 0.565
+        },
+        {
+          "percentile": 90,
+          "valueMs": 0.599
+        },
+        {
+          "percentile": 95,
+          "valueMs": 0.648
+        },
+        {
+          "percentile": 97.5,
+          "valueMs": 227.906
+        },
+        {
+          "percentile": 99,
+          "valueMs": 692.731
+        },
+        {
+          "percentile": 99.5,
+          "valueMs": 847.71
+        },
+        {
+          "percentile": 99.75,
+          "valueMs": 924.986
+        },
+        {
+          "percentile": 99.9,
+          "valueMs": 971.48
+        },
+        {
+          "percentile": 99.95,
+          "valueMs": 986.978
+        },
+        {
+          "percentile": 99.975,
+          "valueMs": 994.67
+        },
+        {
+          "percentile": 99.99,
+          "valueMs": 999.362
+        }
+      ]
+    },
+    "service": {
+      "count": 522047,
+      "p50": 0.456,
+      "p90": 0.482,
+      "p99": 0.532,
+      "p99.9": 0.708,
+      "p99.99": 0.846,
+      "max": 1003.997,
+      "spectrum": [
+        {
+          "percentile": 50,
+          "valueMs": 0.456
+        },
+        {
+          "percentile": 75,
+          "valueMs": 0.472
+        },
+        {
+          "percentile": 90,
+          "valueMs": 0.482
+        },
+        {
+          "percentile": 95,
+          "valueMs": 0.492
+        },
+        {
+          "percentile": 97.5,
+          "valueMs": 0.507
+        },
+        {
+          "percentile": 99,
+          "valueMs": 0.532
+        },
+        {
+          "percentile": 99.5,
+          "valueMs": 0.555
+        },
+        {
+          "percentile": 99.75,
+          "valueMs": 0.589
+        },
+        {
+          "percentile": 99.9,
+          "valueMs": 0.708
+        },
+        {
+          "percentile": 99.95,
+          "valueMs": 0.749
+        },
+        {
+          "percentile": 99.975,
+          "valueMs": 0.784
+        },
+        {
+          "percentile": 99.99,
+          "valueMs": 0.846
+        }
+      ]
+    }
+  },
+  "toolReported": {
+    "p50": {
+      "reportedMs": 0.547,
+      "recomputedMs": 0.547,
+      "differencePercent": 0
+    },
+    "p75": {
+      "reportedMs": 0.565,
+      "recomputedMs": 0.565,
+      "differencePercent": -0
+    },
+    "p90": {
+      "reportedMs": 0.599,
+      "recomputedMs": 0.599,
+      "differencePercent": 0
+    },
+    "p99": {
+      "reportedMs": 692.73,
+      "recomputedMs": 692.731,
+      "differencePercent": 0
+    },
+    "max": {
+      "reportedMs": 1000,
+      "recomputedMs": 1004.415,
+      "differencePercent": 0.44
+    }
+  }
+}
