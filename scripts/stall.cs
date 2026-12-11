@@ -4,10 +4,12 @@
 // Usage:
 //   dotnet run scripts/stall.cs -- --container <name> --out <stalls.csv>
 //                                  [--length-ms 1000] [--period-ms 30000] [--first-ms 15000] [--count <n>]
-//                                  [--pipe dockerDesktopLinuxEngine]
+//                                  [--zero-unix-ms <ms>] [--pipe dockerDesktopLinuxEngine]
 //
-// The first stall starts --first-ms after the script starts, the next ones every --period-ms after that. Without
-// --count it stalls until Ctrl+C. A container that is paused when the script stops is always unpaused first.
+// The first stall starts --first-ms after time zero, the next ones every --period-ms after that. Time zero is
+// --zero-unix-ms (Unix ms, host clock) if it's given, so a runner can line the stalls up with a load test however long
+// this script takes to start; otherwise it's when the script starts. Without --count it stalls until Ctrl+C. A
+// container that is paused when the script stops is always unpaused first.
 //
 // It talks to the Engine API over Docker Desktop's named pipe instead of running the docker CLI, because each CLI
 // call takes about 160 ms and the freeze happens somewhere inside it. The CSV has one row per stall, in Unix ns from
@@ -27,6 +29,9 @@ var lengthMs  = Number(arguments, "length-ms", 1_000);
 var periodMs  = Number(arguments, "period-ms", 30_000);
 var firstMs   = Number(arguments, "first-ms", 15_000);
 var count     = Number(arguments, "count", long.MaxValue);
+var zeroUnix  = arguments.TryGetValue("zero-unix-ms", out var zero)
+    ? long.Parse(zero, CultureInfo.InvariantCulture)
+    : (long?)null;
 var pipeName  = arguments.GetValueOrDefault("pipe", "dockerDesktopLinuxEngine");
 
 using var cancellation = new CancellationTokenSource();
@@ -45,10 +50,8 @@ using var docker = new HttpClient(
             await pipe.ConnectAsync(ct);
             return pipe;
         },
-    })
-{
-    BaseAddress = new Uri("http://localhost/"),
-};
+    });
+docker.BaseAddress = new Uri("http://localhost/");
 
 // One call before the first stall opens the pipe connection, so the first pause doesn't pay for it.
 (await docker.GetAsync("_ping", cancellation.Token)).EnsureSuccessStatusCode();
@@ -59,7 +62,10 @@ await using var writer = new StreamWriter(outPath, append: false);
 await writer.WriteLineAsync("pause_requested,pause_done,unpause_requested,unpause_done");
 await writer.FlushAsync();
 
-var start  = Stopwatch.GetTimestamp();
+// Time zero as a Stopwatch timestamp. Converted once, so the wait itself runs on the monotonic clock.
+var start  = zeroUnix is { } zeroMs
+    ? Stopwatch.GetTimestamp() + (zeroMs * 1_000_000 - UnixNow()) * Stopwatch.Frequency / 1_000_000_000
+    : Stopwatch.GetTimestamp();
 var paused = false;
 try
 {
@@ -136,15 +142,14 @@ static async Task WaitUntilAsync(long fromTimestamp, long afterMs, CancellationT
     }
 }
 
-static long UnixNow() =>
-    (DateTime.UtcNow.Ticks - DateTime.UnixEpoch.Ticks) * 100;
+static long UnixNow() => (DateTime.UtcNow.Ticks - DateTime.UnixEpoch.Ticks) * 100;
 
-static Dictionary<string, string> ParseArguments(string[] args)
+static Dictionary<string, string> ParseArguments(IReadOnlyList<string> args)
 {
     var parsed = new Dictionary<string, string>();
-    for (var i = 0; i < args.Length; i++)
+    for (var i = 0; i < args.Count; i++)
     {
-        if (!args[i].StartsWith("--", StringComparison.Ordinal) || i + 1 >= args.Length)
+        if (!args[i].StartsWith("--", StringComparison.Ordinal) || i + 1 >= args.Count)
         {
             throw new ArgumentException($"Expected --name value pairs, got '{args[i]}'.");
         }
@@ -155,8 +160,8 @@ static Dictionary<string, string> ParseArguments(string[] args)
     return parsed;
 }
 
-static string Required(Dictionary<string, string> arguments, string name) =>
+static string Required(IReadOnlyDictionary<string, string> arguments, string name) =>
     arguments.TryGetValue(name, out var value) ? value : throw new ArgumentException($"--{name} is required.");
 
-static long Number(Dictionary<string, string> arguments, string name, long fallback) =>
+static long Number(IReadOnlyDictionary<string, string> arguments, string name, long fallback) =>
     arguments.TryGetValue(name, out var value) ? long.Parse(value, CultureInfo.InvariantCulture) : fallback;

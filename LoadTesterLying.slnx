@@ -12,7 +12,9 @@
         <File Path="docs/defaults.md" />
         <File Path="docs/docker-notes.md" />
     </Folder>
+    <Folder Name="/results/"/>
     <Folder Name="/scripts/">
+        <File Path="scripts/run.cs" />
         <File Path="scripts/stall.cs" />
     </Folder>
     <Folder Name="/scripts/k6/">
@@ -27,7 +29,6 @@
     <Folder Name="/Solution Items/">
         <File Path=".dockerignore" />
         <File Path=".gitignore" />
-        <File Path="CODING_STANDARDS.md" />
         <File Path="Directory.Build.props" />
         <File Path="Directory.Packages.props" />
         <File Path="global.json" />
