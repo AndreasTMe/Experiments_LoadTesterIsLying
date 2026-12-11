@@ -11,6 +11,7 @@
     <Folder Name="/docs/">
         <File Path="docs/defaults.md" />
         <File Path="docs/docker-notes.md" />
+        <File Path="docs/estimates.md" />
     </Folder>
     <Folder Name="/results/"/>
     <Folder Name="/scripts/">
