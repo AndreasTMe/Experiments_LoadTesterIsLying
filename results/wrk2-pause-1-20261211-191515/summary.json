@@ -1,0 +1,306 @@
+{
+  "runId": "wrk2-pause-1-20261211-191515",
+  "tool": "wrk2",
+  "stall": "pause",
+  "run": 1,
+  "measuredStartUnixNs": 1797016527622576904,
+  "measuredDurationS": 300.935,
+  "percentileMethod": "nearest rank: smallest value with at least ceil(p \u00D7 n) samples at or below it; linear between rows of wrk2\u0027s printed spectrum",
+  "requests": {
+    "sent": 300940,
+    "perSecond": 1000.017,
+    "service": 300935,
+    "servicePerSecond": 1000
+  },
+  "stalls": {
+    "count": 10,
+    "frozenShareMin": 0.03258,
+    "frozenShareMax": 0.03402,
+    "items": [
+      {
+        "offsetS": 15,
+        "frozenMinMs": 984.639,
+        "frozenMaxMs": 1026.099
+      },
+      {
+        "offsetS": 45,
+        "frozenMinMs": 977.893,
+        "frozenMaxMs": 1021.028
+      },
+      {
+        "offsetS": 75,
+        "frozenMinMs": 987.848,
+        "frozenMaxMs": 1021.02
+      },
+      {
+        "offsetS": 105,
+        "frozenMinMs": 987.198,
+        "frozenMaxMs": 1027.3
+      },
+      {
+        "offsetS": 135,
+        "frozenMinMs": 974.211,
+        "frozenMaxMs": 1023.273
+      },
+      {
+        "offsetS": 165,
+        "frozenMinMs": 976.959,
+        "frozenMaxMs": 1026.628
+      },
+      {
+        "offsetS": 195,
+        "frozenMinMs": 977.4,
+        "frozenMaxMs": 1021.963
+      },
+      {
+        "offsetS": 225,
+        "frozenMinMs": 986.399,
+        "frozenMaxMs": 1015.585
+      },
+      {
+        "offsetS": 255,
+        "frozenMinMs": 976.27,
+        "frozenMaxMs": 1026.021
+      },
+      {
+        "offsetS": 285.001,
+        "frozenMinMs": 977,
+        "frozenMaxMs": 1029.038
+      }
+    ]
+  },
+  "expectedOpenModel": {
+    "method": "P(latency \u003E x) = sum over stalls of max(0, L - x) / measured duration; no baseline, no drain",
+    "p99": {
+      "low": 679.647,
+      "mid": 701.254,
+      "high": 722.86
+    },
+    "p99.9": {
+      "low": 950.488,
+      "mid": 972.095,
+      "high": 993.702
+    }
+  },
+  "sources": {
+    "toolUncorrected": {
+      "count": 300940,
+      "p50": 0.606,
+      "p90": 0.689,
+      "p99": 6.552,
+      "p99.9": 973.183,
+      "p99.99": 1006.079,
+      "max": 1016.319,
+      "spectrum": [
+        {
+          "percentile": 50,
+          "valueMs": 0.606
+        },
+        {
+          "percentile": 75,
+          "valueMs": 0.644
+        },
+        {
+          "percentile": 90,
+          "valueMs": 0.689
+        },
+        {
+          "percentile": 95,
+          "valueMs": 0.763
+        },
+        {
+          "percentile": 97.5,
+          "valueMs": 5.043
+        },
+        {
+          "percentile": 99,
+          "valueMs": 6.552
+        },
+        {
+          "percentile": 99.5,
+          "valueMs": 8.822
+        },
+        {
+          "percentile": 99.75,
+          "valueMs": 12.36
+        },
+        {
+          "percentile": 99.9,
+          "valueMs": 973.183
+        },
+        {
+          "percentile": 99.95,
+          "valueMs": 991.496
+        },
+        {
+          "percentile": 99.975,
+          "valueMs": 1001.164
+        },
+        {
+          "percentile": 99.99,
+          "valueMs": 1006.079
+        }
+      ]
+    },
+    "tool": {
+      "count": 300940,
+      "p50": 1.358,
+      "p90": 2.041,
+      "p99": 743.625,
+      "p99.9": 974.335,
+      "p99.99": 1006.932,
+      "max": 1016.319,
+      "spectrum": [
+        {
+          "percentile": 50,
+          "valueMs": 1.358
+        },
+        {
+          "percentile": 75,
+          "valueMs": 1.647
+        },
+        {
+          "percentile": 90,
+          "valueMs": 2.041
+        },
+        {
+          "percentile": 95,
+          "valueMs": 2.29
+        },
+        {
+          "percentile": 97.5,
+          "valueMs": 347.391
+        },
+        {
+          "percentile": 99,
+          "valueMs": 743.625
+        },
+        {
+          "percentile": 99.5,
+          "valueMs": 875.925
+        },
+        {
+          "percentile": 99.75,
+          "valueMs": 939.278
+        },
+        {
+          "percentile": 99.9,
+          "valueMs": 974.335
+        },
+        {
+          "percentile": 99.95,
+          "valueMs": 992.383
+        },
+        {
+          "percentile": 99.975,
+          "valueMs": 1001.727
+        },
+        {
+          "percentile": 99.99,
+          "valueMs": 1006.932
+        }
+      ]
+    },
+    "service": {
+      "count": 300935,
+      "p50": 0.468,
+      "p90": 0.496,
+      "p99": 0.533,
+      "p99.9": 0.98,
+      "p99.99": 4.553,
+      "max": 1009.392,
+      "spectrum": [
+        {
+          "percentile": 50,
+          "valueMs": 0.468
+        },
+        {
+          "percentile": 75,
+          "valueMs": 0.481
+        },
+        {
+          "percentile": 90,
+          "valueMs": 0.496
+        },
+        {
+          "percentile": 95,
+          "valueMs": 0.506
+        },
+        {
+          "percentile": 97.5,
+          "valueMs": 0.517
+        },
+        {
+          "percentile": 99,
+          "valueMs": 0.533
+        },
+        {
+          "percentile": 99.5,
+          "valueMs": 0.551
+        },
+        {
+          "percentile": 99.75,
+          "valueMs": 0.641
+        },
+        {
+          "percentile": 99.9,
+          "valueMs": 0.98
+        },
+        {
+          "percentile": 99.95,
+          "valueMs": 4.457
+        },
+        {
+          "percentile": 99.975,
+          "valueMs": 4.479
+        },
+        {
+          "percentile": 99.99,
+          "valueMs": 4.553
+        }
+      ]
+    }
+  },
+  "toolReported": {
+    "p50": {
+      "reportedMs": 1.36,
+      "recomputedMs": 1.358,
+      "differencePercent": -0.18
+    },
+    "p75": {
+      "reportedMs": 1.65,
+      "recomputedMs": 1.647,
+      "differencePercent": -0.19
+    },
+    "p90": {
+      "reportedMs": 2.04,
+      "recomputedMs": 2.041,
+      "differencePercent": 0.04
+    },
+    "p99": {
+      "reportedMs": 745.98,
+      "recomputedMs": 743.625,
+      "differencePercent": -0.32
+    },
+    "p99.9": {
+      "reportedMs": 974.85,
+      "recomputedMs": 974.335,
+      "differencePercent": -0.05
+    },
+    "p99.99": {
+      "reportedMs": 1010,
+      "recomputedMs": 1006.932,
+      "differencePercent": -0.3
+    },
+    "p99.999": {
+      "reportedMs": 1010,
+      "recomputedMs": 1014.783,
+      "differencePercent": 0.47
+    },
+    "max": {
+      "reportedMs": 1020,
+      "recomputedMs": 1016.319,
+      "differencePercent": -0.36
+    }
+  }
+}

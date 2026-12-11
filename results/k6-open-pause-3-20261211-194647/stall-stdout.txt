@@ -1,0 +1,10 @@
+stall 1: pause call 15.7 ms, frozen 984.4-1016.9 ms, unpause call 16.9 ms
+stall 2: pause call 23.7 ms, frozen 976.3-1027.2 ms, unpause call 27.2 ms
+stall 3: pause call 24.9 ms, frozen 975.1-1015.2 ms, unpause call 15.2 ms
+stall 4: pause call 23.5 ms, frozen 976.5-1016.2 ms, unpause call 16.2 ms
+stall 5: pause call 14.9 ms, frozen 985.1-1017.2 ms, unpause call 17.2 ms
+stall 6: pause call 24.3 ms, frozen 975.7-1016.4 ms, unpause call 16.3 ms
+stall 7: pause call 13.4 ms, frozen 986.6-1028.4 ms, unpause call 28.4 ms
+stall 8: pause call 23.3 ms, frozen 976.7-1021.9 ms, unpause call 21.9 ms
+stall 9: pause call 24.0 ms, frozen 976.0-1023.5 ms, unpause call 23.5 ms
+stall 10: pause call 23.1 ms, frozen 976.9-1023.0 ms, unpause call 23.0 ms

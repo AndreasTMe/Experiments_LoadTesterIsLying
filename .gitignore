@@ -12,6 +12,9 @@ TestResults/
 
 # Experiment output
 results/dev/
+# Raw samples, about 37 MB per 5-minute run; the summaries, configs and timelines built from them are committed.
+results/**/k6-raw.json.gz
+results/**/server-latencies.csv
 
 # Local secrets and overrides
 appsettings.Local.json

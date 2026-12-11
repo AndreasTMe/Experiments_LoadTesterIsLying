@@ -448,7 +448,8 @@ static async Task<JsonNode> CollectEnvironmentAsync(CancellationToken ct)
     var info    = JsonNode.Parse((await DockerAsync(["info", "--format", "json"], ct)).Output);
     var wsl     = await RunAsync("wsl.exe", ["--version"], ct, allowFailure: true, Encoding.Unicode);
     var commit  = await RunAsync("git", ["rev-parse", "HEAD"], ct, allowFailure: true);
-    var dirty   = await RunAsync("git", ["status", "--porcelain"], ct, allowFailure: true);
+    // Earlier runs' result directories aren't code, so they don't make the tree count as dirty.
+    var dirty   = await RunAsync("git", ["status", "--porcelain", "--", ".", ":!results"], ct, allowFailure: true);
 
     return new JsonObject
     {
