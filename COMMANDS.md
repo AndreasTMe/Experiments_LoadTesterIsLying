@@ -133,3 +133,13 @@ foreach ($run in $runs) {
 ```powershell
 $dirs = (Get-ChildItem $results -Directory -Filter '*-lock-*').FullName; dotnet run tools/analyse.cs -- $dirs; dotnet run tools/check.cs -- $dirs
 ```
+
+## Comparison across runs
+
+After any batch, once its runs are analysed. Rebuilds `results/comparison/summary.json` from every run directory in
+`results`: per tool and stall variant, the tool's p99 and p99.9, the service's from the same runs, the expected values
+and the requests not sent per stall. Prints one line per group.
+
+```powershell
+$results = 'results'; dotnet run tools/compare.cs -- $results
+```

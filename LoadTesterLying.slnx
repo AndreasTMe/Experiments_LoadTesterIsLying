@@ -32,6 +32,7 @@
     <Folder Name="/tools/">
         <File Path="tools/analyse.cs" />
         <File Path="tools/check.cs" />
+        <File Path="tools/compare.cs" />
     </Folder>
     <Folder Name="/Solution Items/">
         <File Path=".dockerignore" />
