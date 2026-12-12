@@ -2,19 +2,23 @@
 // the service's latency log and collects everything into results/<tool>-<stall>-<run>-<timestamp>/.
 //
 // Usage, from the repo root:
-//   dotnet run scripts/run.cs -- --tool <k6-closed|k6-open|k6-open-short|wrk|wrk2> --stall <none|pause> --run <n>
+//   dotnet run scripts/run.cs -- --tool <k6-closed|k6-open|k6-open-short|wrk|wrk2> --stall <none|pause|lock> --run <n>
 //                                [--duration-s 300] [--warmup-s 10] [--rate 1000]
 //                                [--stall-length-ms 1000] [--stall-period-ms 30000] [--stall-first-ms 15000]
 //                                [--service-cpus 4-7] [--tool-cpus 8-11] [--results results]
 //
-// The images must exist: load-tester-lying-service, -wrk and -wrk2 are built as in docker/images.md, and the pulled
-// images are pinned below. Each run gets a fresh service container, so every run starts cold and warms up the same way.
+// Stalls: pause freezes the service's container with scripts/stall.cs; lock makes the service's own requests wait, while
+// the process keeps running. Lock runs use their own image, so the one the other runs were measured with stays as it is.
+//
+// The images must exist: load-tester-lying-service, -service-lock, -wrk and -wrk2 are built as in docker/images.md, and
+// the pulled images are pinned below. Each run gets a fresh service container, so every run starts cold and warms up the
+// same way.
 //
 // When the measured part starts:
 //   k6     starts paused; the runner resumes it over k6's REST API, and the measured scenario starts --warmup-s later.
 //   wrk    a separate warm-up run of --warmup-s first; the measured run starts with its container.
 //   wrk2   its calibration (10 s + 5 ms per connection per thread) is the warm-up; it's left out of wrk2's results.
-// The stall injector's first stall is --stall-first-ms after that moment, then every --stall-period-ms, for as many
+// The first stall is --stall-first-ms after that moment, then every --stall-period-ms, for as many
 // stalls as end inside --duration-s.
 
 #:property PublishAot=false
@@ -29,14 +33,15 @@ const string k6Image =
     "grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276";
 const string curlImage =
     "curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c";
-const string serviceImage = "load-tester-lying-service";
-const string wrkImage     = "load-tester-lying-wrk";
-const string wrk2Image    = "load-tester-lying-wrk2";
-const string network      = "lt-net";
-const string serviceName  = "lt-service";
-const string toolName     = "lt-tool";
-const string target       = "http://service:8080/work";
-const int    k6ApiPort    = 6565;
+const string pauseServiceImage = "load-tester-lying-service";
+const string lockServiceImage  = "load-tester-lying-service-lock";
+const string wrkImage          = "load-tester-lying-wrk";
+const string wrk2Image         = "load-tester-lying-wrk2";
+const string network           = "lt-net";
+const string serviceName       = "lt-service";
+const string toolName          = "lt-tool";
+const string target            = "http://service:8080/work";
+const int    k6ApiPort         = 6565;
 
 var time      = TimeProvider.System;
 var arguments = ParseArguments(args);
@@ -59,9 +64,9 @@ if (settings.Run < 1)
     throw new ArgumentException("--run must be 1 or more.");
 }
 
-if (settings.Stall is not ("none" or "pause"))
+if (settings.Stall is not ("none" or "pause" or "lock"))
 {
-    throw new ArgumentException($"--stall must be none or pause, got '{settings.Stall}'.");
+    throw new ArgumentException($"--stall must be none, pause or lock, got '{settings.Stall}'.");
 }
 
 var tool = settings.Tool switch
@@ -91,6 +96,7 @@ var toolImage = tool.Kind switch
     "wrk" => wrkImage,
     _     => wrk2Image,
 };
+var serviceImage = settings.Stall == "lock" ? lockServiceImage : pauseServiceImage;
 
 using var cancellation = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) =>
@@ -121,9 +127,10 @@ var config = new JsonObject
 };
 await WriteConfigAsync();
 
-var stallCount = settings.Stall == "pause"
-    ? (int)((settings.DurationS * 1_000L - settings.StallFirstMs - settings.StallLengthMs) / settings.StallPeriodMs) + 1
-    : 0;
+var stallCount = settings.Stall == "none"
+    ? 0
+    : (int)((settings.DurationS * 1_000L - settings.StallFirstMs - settings.StallLengthMs) / settings.StallPeriodMs)
+      + 1;
 var outcome  = new JsonObject();
 var injector = (Process?)null;
 
@@ -157,6 +164,11 @@ try
     if (settings.Stall == "pause")
     {
         injector                 = StartInjector(measuredStart.Ns / 1_000_000);
+        outcome["stallsPlanned"] = stallCount;
+    }
+    else if (settings.Stall == "lock")
+    {
+        await ScheduleLockStallsAsync(measuredStart.Ns / 1_000_000);
         outcome["stallsPlanned"] = stallCount;
     }
 
@@ -202,7 +214,8 @@ async Task StartServiceAsync()
     await DockerAsync(
         [
             "run", "-d", "--name", serviceName, "--network", network, "--network-alias", "service",
-            "--cpuset-cpus", settings.ServiceCpus, "-v", $"{runDir}:/results", serviceImage,
+            "--cpuset-cpus", settings.ServiceCpus, "-v", $"{runDir}:/results",
+            .. ServiceEnvironment(settings.Stall), serviceImage,
         ],
         cancellationToken);
 
@@ -349,6 +362,21 @@ async Task<MeasuredStart> StartWrk2Async()
     return new MeasuredStart(
         await ContainerStartedAtAsync(toolName) + calibrationMs * 1_000_000,
         "wrk2 container start + calibration");
+}
+
+async Task ScheduleLockStallsAsync(long zeroUnixMs)
+{
+    var query = string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"zeroUnixMs={zeroUnixMs}&firstMs={settings.StallFirstMs}&periodMs={settings.StallPeriodMs}")
+                + string.Create(CultureInfo.InvariantCulture, $"&lengthMs={settings.StallLengthMs}&count={stallCount}");
+    // -f: curl fails if the service refuses the schedule, for example because its first stall is already in the past.
+    await DockerAsync(
+        [
+            "run", "--rm", "--network", network, curlImage, "-sf", "-X", "POST",
+            $"http://service:8080/admin/stalls?{query}",
+        ],
+        cancellationToken);
 }
 
 Process StartInjector(long zeroUnixMs)
@@ -538,6 +566,8 @@ static async Task<CommandResult> RunAsync(
 
     return result;
 }
+
+static string[] ServiceEnvironment(string stall) => stall == "lock" ? ["-e", "Service__StallMode=lock"] : [];
 
 static string FirstLine(string text) =>
     text.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "";

@@ -14,4 +14,7 @@ internal sealed record ServiceOptions
 
     // Where POST /admin/dump writes server-latencies.csv. The runner mounts the run's directory here.
     public string DumpDirectory { get; init; } = "/results";
+
+    // "none", or "lock" to make /work wait during the stalls that POST /admin/stalls schedules.
+    public string StallMode { get; init; } = "none";
 }

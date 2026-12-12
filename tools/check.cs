@@ -98,7 +98,7 @@ static (string SummaryLine, List<string> Problems, List<string> Warnings) Check(
         problems.Add($"{stallsSeen} stalls in the measured part, {stallsPlanned} planned");
     }
 
-    if (stall != "none" && outcome["injectorExitCode"]?.ToJsonString() != "0")
+    if (stall == "pause" && outcome["injectorExitCode"]?.ToJsonString() != "0")
     {
         problems.Add($"the stall injector ended with {outcome["injectorExitCode"]?.ToJsonString() ?? "nothing"}");
     }
@@ -165,6 +165,12 @@ static IEnumerable<string> ExpectedFiles(string tool, string stall)
         "wrk2" => ["wrk2-stdout.txt"],
         _      => ["k6-stdout.txt", "k6-raw.json.gz", "k6-summary.json", "timeline.csv"],
     };
-    string[] byStall = stall == "none" ? [] : ["stalls.csv", "stall-stdout.txt"];
+    string[] byStall = stall switch
+    {
+        "none"  => [],
+        "pause" => ["stalls.csv", "stall-stdout.txt"],
+        // The service times its own stalls, so there's no injector output.
+        _       => ["stalls.csv"],
+    };
     return [.. always, .. byTool, .. byStall];
 }
