@@ -19,7 +19,7 @@ docker version --format '{{.Server.Version}}'
 git status --short
 ```
 
-The images exist. If `docker images` doesn't list all three, build them; the pulled images are fetched by digest on
+The images exist. If `docker images` doesn't list all four, build the missing ones; the pulled images are fetched by digest on
 first use:
 
 ```powershell
@@ -28,6 +28,10 @@ docker images --format '{{.Repository}} {{.ID}}' load-tester-lying-*
 
 ```powershell
 docker build -f src/Service/Dockerfile -t load-tester-lying-service .
+```
+
+```powershell
+docker build -f src/Service/Dockerfile -t load-tester-lying-service-lock .
 ```
 
 ```powershell
@@ -117,8 +121,9 @@ rate check counts sent and dropped together, so it stays within 5% of 1,000/s.
 
 ## In-process stall
 
-Not ready: the runner doesn't accept `--stall lock` yet, so this block fails until it does. 3 runs each of k6-closed
-and k6-open, about 33 minutes.
+The service keeps running, but every request waits inside it for 1 s every 30 s, like requests waiting for a lock. Its
+own latency log covers that wait, unlike with `docker pause`. 3 runs each of k6-closed and k6-open, about 32 minutes.
+Uses the `load-tester-lying-service-lock` image.
 
 ```powershell
 $results = 'results'; $duration = 300; $runs = 1..3; $tools = 'k6-closed', 'k6-open'
@@ -133,6 +138,8 @@ foreach ($run in $runs) {
 ```powershell
 $dirs = (Get-ChildItem $results -Directory -Filter '*-lock-*').FullName; dotnet run tools/analyse.cs -- $dirs; dotnet run tools/check.cs -- $dirs
 ```
+
+Every line should start with `OK` and show `10/10 stalls`.
 
 ## Comparison across runs
 

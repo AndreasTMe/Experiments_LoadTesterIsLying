@@ -22,19 +22,25 @@ chiseled, so it keeps a shell for reading the cgroup's CPU counters with `docker
 
 ## Built images
 
-| Image                       | Built from                | Image ID                                                                  | Size        |
-| --------------------------- | ------------------------- | ------------------------------------------------------------------------- | ----------- |
-| `load-tester-lying-service` | `src/Service/Dockerfile`  | `sha256:39f2f467f1c8f966a08e1a72d6d5164b719081c0e7d9e5a088c7ce398ab0bd4a` | 266,287,614 |
-| `load-tester-lying-wrk`     | `docker/wrk/Dockerfile`   | `sha256:838c6b0cc8fd986ca6b90fc048458c133d6c01668c0db40705e534c3295556f4` | 88,618,394  |
-| `load-tester-lying-wrk2`    | `docker/wrk2/Dockerfile`  | `sha256:f3dd760b0dc10068524dfb0133be7c0dcb4dbad0626f66bb525f21d83b716f22` | 88,564,986  |
+| Image                            | Built from               | Image ID                                                                  | Size        |
+| -------------------------------- | ------------------------ | ------------------------------------------------------------------------- | ----------- |
+| `load-tester-lying-service`      | `src/Service/Dockerfile` | `sha256:39f2f467f1c8f966a08e1a72d6d5164b719081c0e7d9e5a088c7ce398ab0bd4a` | 266,287,614 |
+| `load-tester-lying-service-lock` | `src/Service/Dockerfile` | `sha256:7486468aac2d950a40a87566630a40ecd78751588c1d9d418ee29ff876ee2828` | 266,304,478 |
+| `load-tester-lying-wrk`          | `docker/wrk/Dockerfile`  | `sha256:838c6b0cc8fd986ca6b90fc048458c133d6c01668c0db40705e534c3295556f4` | 88,618,394  |
+| `load-tester-lying-wrk2`         | `docker/wrk2/Dockerfile` | `sha256:f3dd760b0dc10068524dfb0133be7c0dcb4dbad0626f66bb525f21d83b716f22` | 88,564,986  |
 
 ```bash
 docker build -f src/Service/Dockerfile -t load-tester-lying-service .
+docker build -f src/Service/Dockerfile -t load-tester-lying-service-lock .
 docker build -t load-tester-lying-wrk docker/wrk
 docker build -t load-tester-lying-wrk2 docker/wrk2
 ```
 
 The image ID changes with every source change. Each run records the ID it used in its `config.json`.
+
+`load-tester-lying-service-lock` is the same service with the in-process stall added (`Service__StallMode=lock`); only
+the `lock` runs use it. The baseline and `docker pause` runs used the `load-tester-lying-service` image above, built
+before that was added, so don't rebuild that tag between runs that are compared with them.
 
 ## wrk and wrk2
 
