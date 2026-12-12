@@ -1,5 +1,5 @@
 {
-  "runs": 24,
+  "runs": 27,
   "notSentPerStall": {
     "fromTimeline": "k6 only: per stall, the run\u0027s rate outside the stalls minus requests started, summed from the second the pause was requested in to the second after the resume; mean over stalls",
     "fromRate": "closed-model tools: (requests/s without stalls, mean of the tool\u0027s baseline runs, minus this run\u0027s requests/s) x measured duration / stalls"
@@ -448,6 +448,155 @@
           "fromTimeline": {
             "min": 0,
             "max": 0
+          }
+        }
+      }
+    },
+    {
+      "tool": "k6-open-short",
+      "stall": "pause",
+      "runs": [
+        {
+          "runId": "k6-open-short-pause-1-20261212-091717",
+          "requestsPerSecond": 969.897,
+          "tool": {
+            "p99": 0.874,
+            "p99.9": 980.015
+          },
+          "service": {
+            "p99": 0.541,
+            "p99.9": 0.751
+          },
+          "expectedOpenModel": {
+            "p99": {
+              "low": 675.895,
+              "mid": 698.211,
+              "high": 720.527
+            },
+            "p99.9": {
+              "low": 945.895,
+              "mid": 968.211,
+              "high": 990.527
+            }
+          },
+          "notSentPerStall": {
+            "fromTimeline": 903
+          }
+        },
+        {
+          "runId": "k6-open-short-pause-2-20261212-092231",
+          "requestsPerSecond": 969.87,
+          "tool": {
+            "p99": 0.869,
+            "p99.9": 981.948
+          },
+          "service": {
+            "p99": 0.53,
+            "p99.9": 0.744
+          },
+          "expectedOpenModel": {
+            "p99": {
+              "low": 676.226,
+              "mid": 698.168,
+              "high": 720.11
+            },
+            "p99.9": {
+              "low": 946.226,
+              "mid": 968.168,
+              "high": 990.11
+            }
+          },
+          "notSentPerStall": {
+            "fromTimeline": 904
+          }
+        },
+        {
+          "runId": "k6-open-short-pause-3-20261212-092746",
+          "requestsPerSecond": 969.91,
+          "tool": {
+            "p99": 0.871,
+            "p99.9": 981.282
+          },
+          "service": {
+            "p99": 0.537,
+            "p99.9": 0.738
+          },
+          "expectedOpenModel": {
+            "p99": {
+              "low": 676.079,
+              "mid": 698.999,
+              "high": 721.92
+            },
+            "p99.9": {
+              "low": 946.079,
+              "mid": 968.999,
+              "high": 991.92
+            }
+          },
+          "notSentPerStall": {
+            "fromTimeline": 903
+          }
+        }
+      ],
+      "range": {
+        "requestsPerSecond": {
+          "min": 969.87,
+          "max": 969.91
+        },
+        "tool": {
+          "p99": {
+            "min": 0.869,
+            "max": 0.874
+          },
+          "p99.9": {
+            "min": 980.015,
+            "max": 981.948
+          }
+        },
+        "service": {
+          "p99": {
+            "min": 0.53,
+            "max": 0.541
+          },
+          "p99.9": {
+            "min": 0.738,
+            "max": 0.751
+          }
+        },
+        "expectedOpenModel": {
+          "p99": {
+            "low": {
+              "min": 675.895,
+              "max": 676.226
+            },
+            "mid": {
+              "min": 698.168,
+              "max": 698.999
+            },
+            "high": {
+              "min": 720.11,
+              "max": 721.92
+            }
+          },
+          "p99.9": {
+            "low": {
+              "min": 945.895,
+              "max": 946.226
+            },
+            "mid": {
+              "min": 968.168,
+              "max": 968.999
+            },
+            "high": {
+              "min": 990.11,
+              "max": 991.92
+            }
+          }
+        },
+        "notSentPerStall": {
+          "fromTimeline": {
+            "min": 903,
+            "max": 904
           }
         }
       }
