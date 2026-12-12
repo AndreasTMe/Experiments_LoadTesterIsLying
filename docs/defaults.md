@@ -16,7 +16,7 @@ How each value was checked:
 
 | Component                            | Version                                                    | Source        |
 | ------------------------------------ | ---------------------------------------------------------- | ------------- |
-| .NET SDK                             | 11.0.100                                                   | probe         |
+| .NET SDK                             | 11.0.100; 11.0.101 on the host since 2026-12-12            | probe         |
 | ASP.NET Core runtime (service image) | 11.0.1                                                     | probe         |
 | k6                                   | 2.4.0 (commit dd9395906d)                                  | probe         |
 | wrk (commit)                         | 4.2.0, `a211dd5` (2021-02-07)                              | source        |
@@ -31,6 +31,11 @@ How each value was checked:
 Versions read on 2026-12-10 with `docker version`, `docker info` and `wsl --version`. Against the machine's hardware
 inventory of 2026-10-29, these changed: Windows build 19045.7807 → 19045.7846, Docker Engine 29.9.2 → 29.9.3, WSL
 3.0.3.0 → 3.0.5.0, kernel 6.18.54.1 → 6.18.58.1. CPU, RAM and the WSL limits are unchanged.
+
+A Windows update in the night to 2026-12-12 replaced the host's SDK 11.0.100 (runtime 11.0.0) with 11.0.101 (runtime
+11.0.1) and moved Windows to build 19045.7940. Docker, WSL, the kernel and the images stayed the same. The 24 baseline
+and `docker pause` runs finished on 2026-12-11, before the update. The host's .NET only runs the scripts; the service
+runs on the runtime in its image. Each run's `config.json` records the versions it ran with.
 
 ## Defaults to verify
 
@@ -48,7 +53,7 @@ inventory of 2026-10-29, these changed: Windows build 19045.7807 → 19045.7846,
 | `docker pause` on Docker Desktop  | Freezes every process in the container through the cgroup freezer; unpause resumes it                | Freezes cleanly; 20 × 1 s stalls between 977 and 1,024 ms, no failed requests or resets, over the Engine API (the CLI takes ~160 ms per call); see `docs/docker-notes.md`                                                    | probe                |
 | `--cpuset-cpus` on Docker Desktop | Works, against the VM's 20 virtual CPUs                                                              | Works inside the VM: the service saturated on CPUs 4–7 at 92–93% busy and held to ~3.9 CPUs. Which physical cores the VM's CPUs run on is not controllable. Details below                                                    | probe, runtime       |
 | Kestrel defaults                  | Listen backlog 512, no connection limit, HTTP/1.1 keep-alive on                                      | Confirmed: backlog 512 (the socket's `Send-Q` at runtime), no connection limit, keep-alive on with a 130 s timeout. Details below                                                                                            | probe, runtime, docs |
-| .NET SDK                          | 11.0.x, pinned in `global.json`                                                                      | 11.0.100, `rollForward` disabled                                                                                                                                                                                             | probe                |
+| .NET SDK                          | 11.0.x, pinned in `global.json`                                                                      | 11.0.100 with `rollForward` `latestPatch`, so later 11.0.1xx patches work too                                                                                                                                                | probe                |
 
 ## k6 2.4.0
 
