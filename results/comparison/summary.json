@@ -1,5 +1,5 @@
 {
-  "runs": 27,
+  "runs": 33,
   "notSentPerStall": {
     "fromTimeline": "k6 only: per stall, the run\u0027s rate outside the stalls minus requests started, summed from the second the pause was requested in to the second after the resume; mean over stalls",
     "fromRate": "closed-model tools: (requests/s without stalls, mean of the tool\u0027s baseline runs, minus this run\u0027s requests/s) x measured duration / stalls"
@@ -236,6 +236,162 @@
       }
     },
     {
+      "tool": "k6-closed",
+      "stall": "lock",
+      "runs": [
+        {
+          "runId": "k6-closed-lock-1-20261212-201931",
+          "requestsPerSecond": 936.27,
+          "tool": {
+            "p99": 3.348,
+            "p99.9": 975.336
+          },
+          "service": {
+            "p99": 0.537,
+            "p99.9": 974.781
+          },
+          "expectedOpenModel": {
+            "p99": {
+              "low": 698.776,
+              "mid": 698.791,
+              "high": 698.807
+            },
+            "p99.9": {
+              "low": 968.776,
+              "mid": 968.791,
+              "high": 968.807
+            }
+          },
+          "notSentPerStall": {
+            "fromTimeline": 940,
+            "fromRate": 966
+          }
+        },
+        {
+          "runId": "k6-closed-lock-2-20261212-203004",
+          "requestsPerSecond": 936.317,
+          "tool": {
+            "p99": 3.388,
+            "p99.9": 981.052
+          },
+          "service": {
+            "p99": 0.533,
+            "p99.9": 980.88
+          },
+          "expectedOpenModel": {
+            "p99": {
+              "low": 700.949,
+              "mid": 700.963,
+              "high": 700.976
+            },
+            "p99.9": {
+              "low": 970.949,
+              "mid": 970.963,
+              "high": 970.977
+            }
+          },
+          "notSentPerStall": {
+            "fromTimeline": 948,
+            "fromRate": 965
+          }
+        },
+        {
+          "runId": "k6-closed-lock-3-20261212-204031",
+          "requestsPerSecond": 936.48,
+          "tool": {
+            "p99": 3.418,
+            "p99.9": 979.043
+          },
+          "service": {
+            "p99": 0.532,
+            "p99.9": 978.149
+          },
+          "expectedOpenModel": {
+            "p99": {
+              "low": 698.953,
+              "mid": 698.99,
+              "high": 699.027
+            },
+            "p99.9": {
+              "low": 968.953,
+              "mid": 968.99,
+              "high": 969.027
+            }
+          },
+          "notSentPerStall": {
+            "fromTimeline": 962,
+            "fromRate": 960
+          }
+        }
+      ],
+      "range": {
+        "requestsPerSecond": {
+          "min": 936.27,
+          "max": 936.48
+        },
+        "tool": {
+          "p99": {
+            "min": 3.348,
+            "max": 3.418
+          },
+          "p99.9": {
+            "min": 975.336,
+            "max": 981.052
+          }
+        },
+        "service": {
+          "p99": {
+            "min": 0.532,
+            "max": 0.537
+          },
+          "p99.9": {
+            "min": 974.781,
+            "max": 980.88
+          }
+        },
+        "expectedOpenModel": {
+          "p99": {
+            "low": {
+              "min": 698.776,
+              "max": 700.949
+            },
+            "mid": {
+              "min": 698.791,
+              "max": 700.963
+            },
+            "high": {
+              "min": 698.807,
+              "max": 700.976
+            }
+          },
+          "p99.9": {
+            "low": {
+              "min": 968.776,
+              "max": 970.949
+            },
+            "mid": {
+              "min": 968.791,
+              "max": 970.963
+            },
+            "high": {
+              "min": 968.807,
+              "max": 970.977
+            }
+          }
+        },
+        "notSentPerStall": {
+          "fromTimeline": {
+            "min": 940,
+            "max": 962
+          },
+          "fromRate": {
+            "min": 960,
+            "max": 966
+          }
+        }
+      }
+    },
+    {
       "tool": "k6-open",
       "stall": "none",
       "runs": [
@@ -441,6 +597,155 @@
             "high": {
               "min": 990.185,
               "max": 991.434
+            }
+          }
+        },
+        "notSentPerStall": {
+          "fromTimeline": {
+            "min": 0,
+            "max": 0
+          }
+        }
+      }
+    },
+    {
+      "tool": "k6-open",
+      "stall": "lock",
+      "runs": [
+        {
+          "runId": "k6-open-lock-1-20261212-202450",
+          "requestsPerSecond": 1000.003,
+          "tool": {
+            "p99": 759.784,
+            "p99.9": 975.874
+          },
+          "service": {
+            "p99": 759.596,
+            "p99.9": 975.495
+          },
+          "expectedOpenModel": {
+            "p99": {
+              "low": 698.735,
+              "mid": 698.79,
+              "high": 698.845
+            },
+            "p99.9": {
+              "low": 968.735,
+              "mid": 968.79,
+              "high": 968.845
+            }
+          },
+          "notSentPerStall": {
+            "fromTimeline": 0
+          }
+        },
+        {
+          "runId": "k6-open-lock-2-20261212-203517",
+          "requestsPerSecond": 1000.003,
+          "tool": {
+            "p99": 761.829,
+            "p99.9": 974.775
+          },
+          "service": {
+            "p99": 761.544,
+            "p99.9": 973.458
+          },
+          "expectedOpenModel": {
+            "p99": {
+              "low": 697.323,
+              "mid": 697.377,
+              "high": 697.431
+            },
+            "p99.9": {
+              "low": 967.323,
+              "mid": 967.377,
+              "high": 967.431
+            }
+          },
+          "notSentPerStall": {
+            "fromTimeline": 0
+          }
+        },
+        {
+          "runId": "k6-open-lock-3-20261212-204544",
+          "requestsPerSecond": 1000.003,
+          "tool": {
+            "p99": 761.64,
+            "p99.9": 975.4
+          },
+          "service": {
+            "p99": 761.464,
+            "p99.9": 974.337
+          },
+          "expectedOpenModel": {
+            "p99": {
+              "low": 697.776,
+              "mid": 697.852,
+              "high": 697.929
+            },
+            "p99.9": {
+              "low": 967.776,
+              "mid": 967.852,
+              "high": 967.929
+            }
+          },
+          "notSentPerStall": {
+            "fromTimeline": 0
+          }
+        }
+      ],
+      "range": {
+        "requestsPerSecond": {
+          "min": 1000.003,
+          "max": 1000.003
+        },
+        "tool": {
+          "p99": {
+            "min": 759.784,
+            "max": 761.829
+          },
+          "p99.9": {
+            "min": 974.775,
+            "max": 975.874
+          }
+        },
+        "service": {
+          "p99": {
+            "min": 759.596,
+            "max": 761.544
+          },
+          "p99.9": {
+            "min": 973.458,
+            "max": 975.495
+          }
+        },
+        "expectedOpenModel": {
+          "p99": {
+            "low": {
+              "min": 697.323,
+              "max": 698.735
+            },
+            "mid": {
+              "min": 697.377,
+              "max": 698.79
+            },
+            "high": {
+              "min": 697.431,
+              "max": 698.845
+            }
+          },
+          "p99.9": {
+            "low": {
+              "min": 967.323,
+              "max": 968.735
+            },
+            "mid": {
+              "min": 967.377,
+              "max": 968.79
+            },
+            "high": {
+              "min": 967.431,
+              "max": 968.845
             }
           }
         },

@@ -1,0 +1,52 @@
+
+
+  █ THRESHOLDS 
+
+    dropped_iterations{scenario:measured}
+    ✓ 'count>=0' count=0
+
+    http_req_blocked{scenario:measured}
+    ✓ 'max>=0' max=2.06ms
+
+    http_req_connecting{scenario:measured}
+    ✓ 'max>=0' max=0s
+
+    http_req_duration{scenario:measured}
+    ✓ 'max>=0' max=1s
+
+    http_req_failed{scenario:measured}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_reqs{scenario:measured}
+    ✓ 'count>=0' count=280881
+
+    iteration_duration{scenario:measured}
+    ✓ 'max>=0' max=1.05s
+
+
+  █ TOTAL RESULTS 
+
+    HTTP
+    http_req_duration..............: avg=2.89ms  min=519.5µs med=1.06ms  max=1s    p(90)=1.86ms  p(95)=2.22ms  p(99)=3.36ms  p(99.9)=975.04ms p(99.99)=999.75ms count=290481
+      { expected_response:true }...: avg=2.89ms  min=519.5µs med=1.06ms  max=1s    p(90)=1.86ms  p(95)=2.22ms  p(99)=3.36ms  p(99.9)=975.04ms p(99.99)=999.75ms count=290481
+      { scenario:measured }........: avg=2.93ms  min=519.5µs med=1.06ms  max=1s    p(90)=1.86ms  p(95)=2.22ms  p(99)=3.34ms  p(99.9)=975.25ms p(99.99)=999.8ms  count=280881
+    http_req_failed................: 0.00%  0 out of 290481
+      { scenario:measured }........: 0.00%  0 out of 280881
+    http_reqs......................: 290481 936.898195/s
+      { scenario:measured }........: 280881 905.93499/s
+
+    EXECUTION
+    dropped_iterations.............: 0      0/s
+      { scenario:measured }........: 0      0/s
+    iteration_duration.............: avg=53.36ms min=50.56ms med=51.55ms max=1.05s p(90)=52.43ms p(95)=52.82ms p(99)=53.96ms p(99.9)=1.02s    p(99.99)=1.04s    count=290431
+      { scenario:measured }........: avg=53.4ms  min=50.56ms med=51.55ms max=1.05s p(90)=52.43ms p(95)=52.82ms p(99)=53.95ms p(99.9)=1.02s    p(99.99)=1.04s    count=280881
+    iterations.....................: 290431 936.736928/s
+    vus............................: 50     min=50          max=50
+    vus_max........................: 50     min=50          max=50
+
+    NETWORK
+    data_received..................: 63 MB  203 kB/s
+    data_sent......................: 21 MB  68 kB/s
+
+
+
